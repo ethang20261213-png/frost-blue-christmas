@@ -37,3 +37,13 @@ button:focus-visible{outline:2px solid white;outline-offset:4px}
 .tools #music.needs-tap{animation:music-breathe 2.6s ease-in-out infinite}
 @keyframes music-breathe{0%,100%{box-shadow:0 0 5px #81ced736}50%{box-shadow:0 0 14px #97ecf28c}}
 @media(prefers-reduced-motion:reduce){.tools #music.needs-tap{animation:none;border-color:#b8edf0}}
+
+#music-hint{position:absolute;right:0;top:calc(100% + 8px);width:150px;min-height:26px;
+  display:grid;place-items:center;padding:3px 5px;border:1px solid #b0e2ef45;border-radius:6px;
+  background:#132e479c;color:#d7f1f7;font:400 11px/1.35 Arial,sans-serif;text-align:center;
+  opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+#music-hint[aria-hidden=false]{opacity:1;visibility:visible;transition-delay:0s}
+@media (pointer:coarse) and (orientation:portrait) and (max-width:600px){
+  #music-hint{width:116px;min-height:32px;font-size:10px;line-height:12px;top:calc(100% + 6px)}
+}
+@media(prefers-reduced-motion:reduce){#music-hint{transition:none}}

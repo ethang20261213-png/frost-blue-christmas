@@ -151,12 +151,11 @@
     activeCard=0;note('已载入 '+gallery.length+' 张照片');
   };
   function setupMusic(){
-    const audio=$('#bgm'), button=$('#music');
+    const audio=$('#bgm'), button=$('#music'), hint=$('#music-hint');
     const wakeEvents=new AbortController();
     const targetVolume=.60;
     let wakeFinished=false, requested=false, resumeOnShow=false;
-    let hintShown=false, bridgeInvoked=false, bridgeRetry=false;
-    let lastWake=-Infinity, previousActivation=false;
+    let bridgeInvoked=false, bridgeRetry=false, readinessRetryUsed=false;
     let revision=0, frame=0, timer=0, mediaTick=null;
     let volumeWritable=true;
     function writeVolume(value){
@@ -227,16 +226,28 @@
         requested=false;
         showPlayback(false);
         if(error.name==='NotAllowedError'){
-          button.classList.add('needs-tap');
-          if(!hintShown){hintShown=true;note(wakeFinished?'请点击音乐按钮开始播放':'轻点任意位置开启音乐');}
+          if(!wakeFinished)showHint(true);
+          else if(announce)note('请再次点击音乐按钮开始播放');
           if(bridgeRetry){bridgeRetry=false;tryAutoPlay();}
+        }else if(!wakeFinished&&!audio.error&&!readinessRetryUsed&&
+                 (error.name==='AbortError'||audio.readyState<audio.HAVE_FUTURE_DATA)){
+          // 解码时序与权限拒绝分开处理。仅就绪补试一次，之后仍可由真实交互唤醒。
+          readinessRetryUsed=true;
+          if(audio.readyState>=audio.HAVE_FUTURE_DATA)tryAutoPlay();
+          else audio.addEventListener('canplay',tryAutoPlay,{once:true,signal:wakeEvents.signal});
         }else if(announce)note('音乐无法播放，请检查 audio/bgm.mp3');
       }
+    }
+    function showHint(visible){
+      button.classList.toggle('needs-tap',visible);
+      hint.setAttribute('aria-hidden',String(!visible));
+      if(visible)button.setAttribute('aria-describedby','music-hint');
+      else button.removeAttribute('aria-describedby');
     }
     function finishWake(){
       wakeFinished=true;bridgeRetry=false;
       wakeEvents.abort();
-      button.classList.remove('needs-tap');
+      showHint(false);
     }
     function tryAutoPlay(){
       if(!wakeFinished&&!document.hidden&&!audio.error)setPlayback(true);
@@ -244,13 +255,10 @@
     function wake(event){
       if(wakeFinished||!event.isTrusted||document.hidden||button.contains(event.target))return;
       if('button' in event&&event.button>0)return;
-      const now=performance.now();
-      const active=navigator.userActivation?.isActive ?? ['touchend','pointerup','click','keydown'].includes(event.type);
-      // 一次触碰只发起一次请求；浏览器在抬指才授予激活时，允许用新权限补试。
-      const newContact=event.type==='pointerdown'||event.type==='keydown'||
-        (event.type==='touchstart'&&!window.PointerEvent);
-      if(!newContact&&now-lastWake<650&&(!active||previousActivation))return;
-      lastWake=now;previousActivation=active;
+      const el=event.target;
+      if(el.isContentEditable||el.closest?.('input,textarea,select'))return;
+      // 直接沿可信事件的调用栈进入 play()；进行中的请求由 setPlayback 锁住。
+      // 一旦按下阶段已拒绝，抬指和 click 均可用各自的用户激活再次尝试。
       tryAutoPlay();
     }
     function toggle(){
@@ -260,7 +268,7 @@
       setPlayback(!wasPlaying,true);
     }
     const listen={capture:true,passive:true,signal:wakeEvents.signal};
-    for(const type of ['pointerdown','touchstart','pointerup','touchend','click','wheel']){
+    for(const type of ['pointerdown','mousedown','touchstart','pointerup','mouseup','touchend','click','wheel']){
       document.addEventListener(type,wake,listen);
     }
     function wakeFromWeChat(){
@@ -281,7 +289,7 @@
       if(!event.isTrusted||event.repeat||event.isComposing||event.ctrlKey||event.metaKey||event.altKey||
           el.isContentEditable||el.closest?.('input,textarea,select'))return;
       if(event.key.toLowerCase()==='m'){event.preventDefault();toggle();return;}
-      if(['Shift','Control','Alt','Meta'].includes(event.key))return;
+      if(['Shift','Control','Alt','Meta','AltGraph','CapsLock','NumLock','ScrollLock','Fn','FnLock','Symbol','SymbolLock'].includes(event.key))return;
       wake(event);
     });
     document.addEventListener('visibilitychange',()=>{
