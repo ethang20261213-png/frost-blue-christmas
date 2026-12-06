@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05061b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%229%22%20fill%3D%22%2306051c%22%2F%3E%3Cpath%20d%3D%22M20%203l2%2013%208-6-6%208%2013%202-13%202%206%208-8-6-2%2013-2-13-8%206%206-8-13-2%2013-2-6-8%208%206z%22%20fill%3D%22%23bff8fa%22%2F%3E%3C%2Fsvg%3E"><title>Merry Christmas · 霜蓝圣诞树</title>
+<meta property="og:title" content="Merry Christmas · 霜蓝圣诞树">
+<meta property="og:description" content="送你一棵霜蓝圣诞树。用指尖轻轻转动，让星光和音乐陪你过圣诞。">
+<meta property="og:image" content="https://ethang20261213-png.github.io/frost-blue-christmas/share.jpg">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script><script defer src="scenery.js"></script><script defer src="tree.js"></script>
+</head>
+<body>
+<canvas id="sky" aria-label="霜蓝粒子圣诞树，拖动旋转，滚轮缩放"></canvas>
+<h1 aria-label="Merry Christmas"><span>M</span>erry <span>C</span>hristmas</h1>
+<nav class="tools" aria-label="背景音乐与照片">
+<button id="music" type="button" aria-pressed="false" aria-label="播放背景音乐（M）" title="播放背景音乐（M）" aria-keyshortcuts="M">♪ MUSIC OFF</button>
+<button id="folder"><i aria-hidden="true">📁</i> Select folder</button>
+<button id="upload"><i aria-hidden="true">📷</i> Upload photos</button>
+<small>Drag to rotate | Tap photo</small>
+</nav>
+<input type="file" id="files" accept="image/*" multiple hidden>
+<input type="file" id="directory" accept="image/*" webkitdirectory multiple hidden>
+<audio id="bgm" src="audio/bgm.mp3" loop preload="auto"></audio>
+<div class="modes" role="group" aria-label="场景模式">
+<button data-mode="TREE" aria-label="聚成圣诞树" aria-pressed="true">🎄</button>
+<button data-mode="SCATTER" aria-label="散开星尘" aria-pressed="false">✨</button>
+<button data-mode="PHOTO" aria-label="查看照片" aria-pressed="false">🔍</button>
+</div>
+<p id="status" role="status">Mode: TREE</p>
+<div id="viewer" hidden role="dialog" aria-modal="true" aria-label="照片预览"><button id="close-photo" aria-label="关闭照片"><img alt="选中的树上照片"></button></div>
+</body></html>
