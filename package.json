@@ -1,0 +1,12 @@
+{
+  "name": "frost-blue-christmas",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build:single": "node scripts/build-singlefile.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
